@@ -39,13 +39,13 @@ def main():
             console.print("[cyan]Ejecutando simulación base...[/cyan]")
             run_pipeline.ejecutar_caso_base()
             console.print("[green]Simulación base completada. CSV generado en data/processed/simulacion_base.csv[/green]")
-            compilar_reporte("report_basico.qmd")
+            compilar_reporte("reports/report_basico.qmd")
             
         elif opcion == "2":
             console.print("[cyan]Ejecutando simulación estocástica (Teoría de Decisiones)...[/cyan]")
             run_pipeline.ejecutar_caso_estocastico()
             console.print("[green]Simulación estocástica completada. CSVs generados en data/processed/[/green]")
-            compilar_reporte("report_avanzado.qmd")
+            compilar_reporte("reports/report_avanzado.qmd")
             
         elif opcion == "3":
             console.print("[bold blue]Saliendo del simulador... ¡Hasta pronto![/bold blue]")
