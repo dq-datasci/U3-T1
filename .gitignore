@@ -18,10 +18,10 @@ renv/python/
 
 # Outputs and Data
 output/*
-!output/figures/
-!output/reports/
+!output/figures/.gitkeep
+!output/reports/.gitkeep
 data/processed/*
-!data/processed/
+!data/processed/.gitkeep
 
 # IDE
 .vscode/
