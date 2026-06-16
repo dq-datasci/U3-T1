@@ -69,6 +69,9 @@ def simular_escenario(
                 "Stock Final": inventario - ventas_mes,
             }
         )
+        
+        inventario -= ventas_mes
+        idx_mes += 1
 
     return pd.DataFrame(registros)
 
