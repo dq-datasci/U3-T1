@@ -17,8 +17,11 @@ renv/python/
 .quarto/
 
 # Outputs and Data
-output/
-data/processed/
+output/*
+!output/figures/
+!output/reports/
+data/processed/*
+!data/processed/
 
 # IDE
 .vscode/

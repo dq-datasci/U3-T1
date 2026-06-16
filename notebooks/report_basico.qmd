@@ -50,19 +50,22 @@ except Exception as e:
 if not df.empty:
     plt.figure(figsize=(10, 5))
     
-    # Formatear el índice para agrupar por mes
-    meses_map = {m: i for i, m in enumerate(df['Mes'].unique())}
-    df['Mes_Num'] = df['Mes'].map(meses_map)
-    
+    # Usar los nombres de los meses directamente
     for ruta in df['Ruta'].unique():
         df_ruta = df[df['Ruta'] == ruta]
-        plt.plot(df_ruta['Mes_Num'], df_ruta['Stock Inicial'], marker='o', label=ruta, linewidth=2)
+        plt.plot(df_ruta['Mes'], df_ruta['Stock Inicial'], marker='o', label=ruta, linewidth=2)
     
     plt.title("Vaciado de Inventario a lo largo del tiempo")
-    plt.xlabel("Meses transcurridos")
+    plt.xlabel("Meses")
     plt.ylabel("Unidades en Stock")
     plt.legend()
     plt.grid(axis='y', linestyle='--', alpha=0.7)
+    plt.xticks(rotation=45)
+    
+    import os
+    os.makedirs("../output/figures", exist_ok=True)
+    plt.savefig("../output/figures/evolucion_inventario.png", bbox_inches='tight', dpi=300)
+    
     plt.show()
 else:
     print("Por favor, ejecute primero el motor de simulación para generar los datos.")
