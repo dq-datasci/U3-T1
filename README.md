@@ -4,15 +4,20 @@ Este proyecto aborda un Caso de Estudio sobre el vaciado de inventario de 1,000 
 
 ## 🚀 Instalación y Requisitos
 
-Este proyecto requiere tener instalado Python (>=3.12) y Quarto CLI.
+Este proyecto requiere tener instalado Python (>=3.12), R, y Quarto CLI.
 
 1. **Clonar o descargar** este repositorio.
 2. **Instalar dependencias de Python** (se recomienda usar `uv`):
    ```bash
    uv sync
    ```
-   Si no usa `uv`, instale las dependencias desde `pyproject.toml` usando pip (pandas, numpy, rich, jupyterlab).
-3. **Instalar Quarto** (para compilar los reportes en PDF).
+   Si no usa `uv`, instale las dependencias desde `pyproject.toml` usando pip (pandas, numpy, rich, matplotlib, seaborn, ipython, tabulate).
+3. **Instalar dependencias de R**:
+   Abra R o RStudio en la raíz del proyecto y ejecute:
+   ```R
+   renv::restore()
+   ```
+4. **Instalar Quarto** (para compilar los reportes en PDF).
 
 ## 🛠 Arquitectura Híbrida
 
@@ -28,8 +33,8 @@ python main.py
 
 Al ejecutarlo, verá un menú con las siguientes opciones:
 
-1. **Ejecutar Caso Base (Determinista):** Ejecuta la simulación asumiendo que la demanda es constante. Genera un archivo CSV y compila el reporte básico (`report_basico.qmd`) de 2 páginas respondiendo la tarea original.
-2. **Ejecutar Caso Estocástico (Incertidumbre):** Ejecuta la simulación bajo Demanda Alta, Media y Baja. Calcula la Matriz de Pagos, VME, Maximax, Maximin, Laplace y Savage. Compila el reporte avanzado (`report_avanzado.qmd`).
+1. **Ejecutar Caso Base (Determinista):** Ejecuta la simulación asumiendo que la demanda es constante. Genera un archivo CSV y compila el reporte básico (`reports/report_basico.qmd`) de 2 páginas respondiendo la tarea original.
+2. **Ejecutar Caso Estocástico (Incertidumbre):** Ejecuta la simulación bajo Demanda Alta, Media y Baja. Calcula la Matriz de Pagos, VME, Maximax, Maximin, Laplace y Savage. Compila el reporte avanzado (`reports/report_avanzado.qmd`).
 3. **Salir.**
 
 ## 📂 Estructura del Proyecto
@@ -37,6 +42,7 @@ Al ejecutarlo, verá un menú con las siguientes opciones:
 - `src/motor_simulacion.py`: Contiene el simulador financiero y las fórmulas de la Unidad 3 de Teoría de Decisiones.
 - `run_pipeline.py`: Scripts de orquestación de datos.
 - `main.py`: Punto de entrada de la aplicación y Menú Interactivo.
-- `report_basico.qmd`: Plantilla Quarto para el Reporte Base de 2 Planas.
-- `report_avanzado.qmd`: Plantilla Quarto para el Reporte Analítico de Teoría de Decisiones.
+- `reports/report_basico.qmd`: Plantilla Quarto para el Reporte Base de 2 Planas.
+- `reports/report_avanzado.qmd`: Plantilla Quarto para el Reporte Analítico de Teoría de Decisiones.
+- `docs/arquitectura_hibrida.md`: Explicación de la arquitectura del proyecto.
 - `data/processed/`: Carpeta (autogenerada) donde se guardan los resultados matriciales.
