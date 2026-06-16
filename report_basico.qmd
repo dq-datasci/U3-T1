@@ -1,0 +1,108 @@
+---
+title: "Resolución del Caso de Estudio: Análisis de Liquidación"
+subtitle: "Business Intelligence - Unidad 3 (Tarea 1)"
+author: "U3-T1 BI Simulator"
+format:
+  pdf:
+    geometry: "margin=1in"
+    fontsize: 11pt
+    fig-pos: "H"
+    toc: false
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## 1. Introducción y Planteamiento del Problema
+
+La empresa se enfrenta a un problema crítico de exceso de inventario: existen **1,000 unidades** del Smartphone "Modelo X" que han dejado de rotar. Con un costo de adquisición (CPA) de $500, un precio de venta (PVP) de $800 y costos de almacenamiento que ascienden a $10 por unidad al mes, el capital atrapado está generando un costo de oportunidad significativo. 
+
+El presente reporte evalúa **tres rutas estratégicas** para liquidar el inventario, integrando la "Ruta C" solicitada:
+
+- **Ruta A (Finanzas):** Enfoque de liquidación agresiva. Se aplica un *markdown* del 40% (PVP: $480), generando una venta acelerada de 500 unidades al mes.
+- **Ruta B (Marketing):** Enfoque de valor agregado. Se mantiene el PVP en $800, pero se incluye un "Combo Premium" de audífonos (costo adicional de $70), logrando ventas de 200 unidades al mes.
+- **Ruta C (Comercial):** Atracción por precio. Se mantiene el PVP en $800, añadiendo un reloj inteligente como combo (costo de $60), resultando en ventas de 150 unidades al mes.
+
+---
+
+## 2. Desarrollo de la Simulación
+
+A continuación, se presentan los resultados de la simulación iterativa mensual, la cual contempla tanto los costos operativos (almacenaje) como financieros (costo de oportunidad/WACC).
+
+```{python}
+#| label: load-data
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# Cargar los datos generados por el motor de simulación
+try:
+    df = pd.read_csv("data/processed/simulacion_base.csv")
+except Exception as e:
+    df = pd.DataFrame()
+```
+
+```{python}
+#| label: plot-stock
+#| fig-cap: "Evolución de la liquidación de Stock por Ruta"
+
+if not df.empty:
+    plt.figure(figsize=(10, 5))
+    
+    # Formatear el índice para agrupar por mes
+    meses_map = {m: i for i, m in enumerate(df['Mes'].unique())}
+    df['Mes_Num'] = df['Mes'].map(meses_map)
+    
+    for ruta in df['Ruta'].unique():
+        df_ruta = df[df['Ruta'] == ruta]
+        plt.plot(df_ruta['Mes_Num'], df_ruta['Stock Inicial'], marker='o', label=ruta, linewidth=2)
+    
+    plt.title("Vaciado de Inventario a lo largo del tiempo")
+    plt.xlabel("Meses transcurridos")
+    plt.ylabel("Unidades en Stock")
+    plt.legend()
+    plt.grid(axis='y', linestyle='--', alpha=0.7)
+    plt.show()
+else:
+    print("Por favor, ejecute primero el motor de simulación para generar los datos.")
+```
+
+---
+
+## 3. Comparativa de Resultados y Márgenes
+
+La siguiente tabla resume el impacto total de las tres alternativas al finalizar el período de liquidación de las 1,000 unidades.
+
+```{python}
+#| label: results-table
+if not df.empty:
+    resumen = df.groupby('Ruta').agg({
+        'Ventas': 'sum',
+        'Ingreso Bruto': 'sum',
+        'Costo Almacén': 'sum',
+        'Costo Capital': 'sum',
+        'Margen Neto': 'sum'
+    }).reset_index()
+    
+    resumen['Meses para Liquidar'] = df.groupby('Ruta')['Mes'].count().values
+    
+    # Formatear a moneda
+    cols_moneda = ['Ingreso Bruto', 'Costo Almacén', 'Costo Capital', 'Margen Neto']
+    for col in cols_moneda:
+        resumen[col] = resumen[col].apply(lambda x: f"${x:,.0f}")
+        
+    from IPython.display import Markdown
+    display(Markdown(resumen.to_markdown(index=False)))
+```
+
+---
+
+## 4. Conclusiones y Recomendación (Análisis de Business Intelligence)
+
+Analizando los resultados bajo un entorno estático (sin considerar posibles shocks externos o cambios disruptivos en el mercado), extraemos las siguientes conclusiones:
+
+1. **Rentabilidad Absoluta:** La **Ruta B (Marketing)** es la estrategia más rentable "en el papel", arrojando el mayor margen neto positivo. Al añadir los audífonos ($70), la percepción de valor permite mantener el precio máximo ($800) e inyecta la suficiente velocidad (200 u/mes) para superar a la Ruta C.
+2. **La Desventaja de la Ruta C (Comercial):** Aunque el combo del reloj inteligente ($60) es más barato que el de la Ruta B ($70), la demanda proyectada es tan baja (150 u/mes) que el proceso de liquidación se extiende demasiado (7 meses). Como consecuencia, **los costos de almacenaje devoran los márgenes**, probando que en Retail, a veces un costo por adquisición marginalmente menor no compensa una rotación de inventario más lenta.
+3. **El Factor Riesgo y Flujo de Caja (Ruta A):** La Ruta A arroja una pérdida neta total. Sin embargo, permite liquidar todo el stock en tan solo **2 meses**. Si asumimos que en el mes 3 la competencia puede lanzar un modelo nuevo volviendo obsoleto nuestro inventario, o que contamos con oportunidades para reinvertir los ingresos brutos tempranos en productos con mayor TIR (Tasa Interna de Retorno), la Ruta A podría ser, desde un enfoque de aversión al riesgo y liquidez financiera, la opción más saludable.
+
+**Recomendación:** En un mercado estable, la **Ruta B** es la decisión óptima. En un mercado altamente volátil, o con oportunidades de reinversión rentables, se debe priorizar la **Ruta A**. La **Ruta C** debe ser descartada.
