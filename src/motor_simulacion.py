@@ -70,27 +70,6 @@ def simular_escenario(
             }
         )
 
-        inventario -= ventas_mes
-        idx_mes += 1
-
-    if inventario == 0:
-        mes_actual = meses[idx_mes] if idx_mes < len(meses) else f"Mes_{idx_mes + 1}"
-        registros.append(
-            {
-                "Ruta": nombre_ruta,
-                "Mes": mes_actual,
-                "Stock Inicial": 0,
-                "Ventas": 0,
-                "Precio Venta": pvp,
-                "Ingreso Bruto": 0,
-                "Costo Almacén": 0,
-                "Costo Capital": 0,
-                "Margen Neto": 0,
-                "Stock Final": 0,
-            }
-        )
-
-
     return pd.DataFrame(registros)
 
 

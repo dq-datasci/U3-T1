@@ -50,13 +50,23 @@ except Exception as e:
 if not df.empty:
     plt.figure(figsize=(10, 5))
     
-    # Usar los nombres de los meses directamente
+    # Construir trayectoria explícita: (Inicio Mes 1) -> (Fin Mes 1) -> (Fin Mes 2) -> ...
+    todas_etiquetas = []
     for ruta in df['Ruta'].unique():
         df_ruta = df[df['Ruta'] == ruta]
-        plt.plot(df_ruta['Mes'], df_ruta['Stock Inicial'], marker='o', label=ruta, linewidth=2)
+        
+        stock_values = [df_ruta['Stock Inicial'].iloc[0]] + df_ruta['Stock Final'].tolist()
+        etiquetas = [f"Inicio {df_ruta['Mes'].iloc[0]}"] + [f"Fin {m}" for m in df_ruta['Mes']]
+        
+        # Para que el eje X se mantenga alineado temporalmente entre rutas de distinta duración,
+        # guardaremos la secuencia más larga o simplemente ploteamos con las etiquetas correspondientes.
+        # En matplotlib, si pasamos strings, los alinea. Para evitar desórdenes, usaremos un índice numérico
+        # pero es más seguro construir las etiquetas globalmente y plotear.
+        
+        plt.plot(etiquetas, stock_values, marker='o', label=ruta, linewidth=2)
     
-    plt.title("Vaciado de Inventario a lo largo del tiempo")
-    plt.xlabel("Meses")
+    plt.title("Evolución del Vaciado de Inventario (Stock Inicial vs Final)")
+    plt.xlabel("Línea de Tiempo")
     plt.ylabel("Unidades en Stock")
     plt.legend()
     plt.grid(axis='y', linestyle='--', alpha=0.7)
