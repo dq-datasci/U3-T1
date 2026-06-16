@@ -33,16 +33,30 @@ python main.py
 
 Al ejecutarlo, verá un menú con las siguientes opciones:
 
-1. **Ejecutar Caso Base (Determinista):** Ejecuta la simulación asumiendo que la demanda es constante. Genera un archivo CSV y compila el reporte básico (`reports/report_basico.qmd`) de 2 páginas respondiendo la tarea original.
-2. **Ejecutar Caso Estocástico (Incertidumbre):** Ejecuta la simulación bajo Demanda Alta, Media y Baja. Calcula la Matriz de Pagos, VME, Maximax, Maximin, Laplace y Savage. Compila el reporte avanzado (`reports/report_avanzado.qmd`).
+1. **Ejecutar Caso Base (Determinista):** Ejecuta la simulación asumiendo que la demanda es constante. Genera un archivo CSV y compila el reporte básico (`reports/report_basico.qmd`) de 2 páginas respondiendo la tarea original, el cual se guardará en la carpeta `output/`.
+2. **Ejecutar Caso Estocástico (Incertidumbre):** Ejecuta la simulación bajo Demanda Alta, Media y Baja. Calcula la Matriz de Pagos, VME, Maximax, Maximin, Laplace y Savage. Compila el reporte avanzado (`reports/report_avanzado.qmd`) y lo guarda en `output/`.
 3. **Salir.**
 
 ## 📂 Estructura del Proyecto
 
-- `src/motor_simulacion.py`: Contiene el simulador financiero y las fórmulas de la Unidad 3 de Teoría de Decisiones.
-- `run_pipeline.py`: Scripts de orquestación de datos.
-- `main.py`: Punto de entrada de la aplicación y Menú Interactivo.
-- `reports/report_basico.qmd`: Plantilla Quarto para el Reporte Base de 2 Planas.
-- `reports/report_avanzado.qmd`: Plantilla Quarto para el Reporte Analítico de Teoría de Decisiones.
-- `docs/arquitectura_hibrida.md`: Explicación de la arquitectura del proyecto.
-- `data/processed/`: Carpeta (autogenerada) donde se guardan los resultados matriciales.
+```text
+U3-T1/
+├── README.md
+├── main.py
+├── pyproject.toml
+├── uv.lock
+├── data/
+│   ├── processed/          # CSVs generados automáticamente por la simulación
+│   └── raw/                # Datos en crudo
+├── docs/
+│   └── arquitectura_hibrida.md
+├── notebooks/              # Análisis exploratorios
+├── output/                 # Reportes PDF generados por Quarto
+├── reports/
+│   ├── report_avanzado.qmd
+│   └── report_basico.qmd
+└── src/
+    ├── __init__.py
+    ├── motor_simulacion.py
+    └── run_pipeline.py
+```
