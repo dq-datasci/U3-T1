@@ -6,18 +6,26 @@ Este proyecto aborda un Caso de Estudio sobre el vaciado de inventario de 1,000 
 
 Este proyecto requiere tener instalado Python (>=3.12), R, y Quarto CLI.
 
-1. **Clonar o descargar** este repositorio.
+1. **Clonar este repositorio** vía SSH:
+   ```bash
+   git clone git@github.com:dq-datasci/U3-T1.git
+   cd U3-T1
+   ```
 2. **Instalar dependencias de Python** (se recomienda usar `uv`):
    ```bash
+   # Si no tiene uv instalado: curl -LsSf https://astral.sh/uv/install.sh | sh
    uv sync
    ```
-   Si no usa `uv`, instale las dependencias desde `pyproject.toml` usando pip (pandas, numpy, rich, matplotlib, seaborn, ipython, tabulate).
+   *Nota: Si no usa `uv`, instale las dependencias manualmente usando pip (pandas, numpy, rich, matplotlib, seaborn, ipython, tabulate).*
 3. **Instalar dependencias de R**:
    Abra R o RStudio en la raíz del proyecto y ejecute:
    ```R
+   # Si no tiene renv instalado: install.packages("renv")
    renv::restore()
    ```
-4. **Instalar Quarto** (para compilar los reportes en PDF).
+4. **Instalar Quarto y LaTeX** (para compilar los reportes en PDF):
+   - Instale [Quarto CLI](https://quarto.org/docs/get-started/).
+   - Instale TinyTeX ejecutando en su terminal: `quarto install tinytex`
 
 ## 🛠 Arquitectura Híbrida
 
