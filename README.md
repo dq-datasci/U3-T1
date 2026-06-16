@@ -45,16 +45,18 @@ U3-T1/
 ├── main.py
 ├── pyproject.toml
 ├── uv.lock
+├── renv.lock
 ├── data/
 │   ├── processed/          # CSVs generados automáticamente por la simulación
 │   └── raw/                # Datos en crudo
 ├── docs/
 │   └── arquitectura_hibrida.md
-├── notebooks/              # Análisis exploratorios
-├── output/                 # Reportes PDF generados por Quarto
-├── reports/
-│   ├── report_avanzado.qmd
-│   └── report_basico.qmd
+├── notebooks/              
+│   ├── report_avanzado.qmd # Análisis profundo y Teoría de Decisiones
+│   └── report_basico.qmd   # Reporte Base de 2 Planas
+├── output/                 
+│   ├── figures/            # Gráficos y figuras exportadas por Quarto
+│   └── reports/            # Reportes PDF generados listos para entregar
 └── src/
     ├── __init__.py
     ├── motor_simulacion.py
