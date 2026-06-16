@@ -1,0 +1,155 @@
+---
+title: "Resolución del Caso de Estudio: Análisis de Liquidación"
+subtitle: "Business Intelligence - Unidad 3 (Reporte Avanzado con Teoría de Decisiones)"
+author: "David Quintela"
+format:
+  pdf:
+    geometry: "margin=1in"
+    fontsize: 11pt
+    fig-pos: "H"
+    toc: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+\newpage
+
+## 1. Introducción al Enfoque Estocástico
+
+En el reporte básico asumimos una demanda constante y predecible (Certidumbre). Sin embargo, en un entorno de Retail real, la demanda puede fluctuar. Aplicando la **Teoría de Decisiones bajo Incertidumbre y Riesgo** (Unidad 3), hemos reconfigurado el modelo para considerar tres posibles *Estados de Naturaleza*:
+
+- **Demanda Alta (30% de probabilidad):** El mercado reacciona muy positivamente a la liquidación.
+- **Demanda Media (50% de probabilidad):** El mercado reacciona según lo proyectado originalmente.
+- **Demanda Baja (20% de probabilidad):** El mercado apenas reacciona, extendiendo drásticamente el tiempo de liquidación y acumulando altos costos de almacenamiento.
+
+Las tres estrategias (Alternativas) evaluadas son:
+1. **Ruta A (Finanzas):** Liquidación agresiva (PVP $480).
+2. **Ruta B (Marketing):** Combo audífonos (PVP $800, costo extra $70).
+3. **Ruta C (Comercial):** Combo reloj inteligente (PVP $800, costo extra $60).
+
+---
+
+## 2. Matriz de Pagos (Resultados Condicionales)
+
+La matriz de pagos representa el **Margen Neto Total** al finalizar la liquidación de las 1,000 unidades en cada estado de demanda. Los costos incluyen el inventario inicial, el costo de las promociones cruzadas (combos), y el severo castigo por el Costo de Almacenamiento Acumulado.
+
+```{python}
+#| label: matriz-pagos
+import pandas as pd
+
+try:
+    df_matriz = pd.read_csv("../data/processed/matriz_pagos.csv")
+    
+    # Formatear como moneda
+    for col in df_matriz.columns:
+        if col != "Alternativa":
+            df_matriz[col] = df_matriz[col].apply(lambda x: f"${x:,.0f}")
+            
+    from IPython.display import Markdown, display
+    display(Markdown(df_matriz.to_markdown(index=False)))
+except Exception as e:
+    print("Por favor, ejecute el caso estocástico en el menú principal primero.")
+```
+
+Podemos observar que, aunque la **Ruta B** se defiende bien en Demanda Media, sufre un desplome catastrófico si la demanda es baja, puesto que el tiempo en bodega se alarga consumiendo todo el margen.
+
+---
+
+## 3. Toma de Decisiones bajo Incertidumbre
+
+Si asumimos que no conocemos las probabilidades de los estados de demanda, aplicamos los criterios clásicos de decisión bajo incertidumbre.
+
+```{python}
+#| label: decision-teoria
+from IPython.display import Markdown, display
+try:
+    df_decisiones = pd.read_csv("../data/processed/analisis_decisiones.csv")
+    
+    # Extraemos sólo los criterios de incertidumbre
+    df_incertidumbre = df_decisiones[['Alternativa', 'Maximax', 'Maximin', 'Laplace', 'Hurwicz']]
+    
+    # Formatear
+    for col in ['Maximax', 'Maximin', 'Laplace', 'Hurwicz']:
+        df_incertidumbre[col] = df_incertidumbre[col].apply(lambda x: f"${x:,.0f}")
+        
+    display(Markdown(df_incertidumbre.to_markdown(index=False)))
+except Exception as e:
+    print("")
+```
+
+### Análisis de los Criterios:
+- **Maximax (Criterio Optimista):** El mayor pago posible en toda la tabla es generado por la **Ruta C** bajo Demanda Alta (\$134,500). Si la directiva es extremadamente optimista, elegiría la Ruta C.
+- **Maximin o Wald (Criterio Pesimista):** Se busca "lo mejor de lo peor". Los peores escenarios son: Ruta A (-\$43,500), Ruta B (-\$63,000) y Ruta C (-\$71,500). El "mejor" (menos perjudicial) de estos peores escenarios es la **Ruta A**. Un gerente conservador (averso al riesgo) tomaría la Ruta A para evitar quiebras severas.
+- **Laplace (Probabilidades Iguales):** Asumiendo igual probabilidad (33.3% cada una), la opción con mejor promedio es la **Ruta B**.
+- **Hurwicz (Realismo, $\alpha=0.7$):** Ponderando el optimismo al 70%, la **Ruta B** gana por un margen estrecho al promediar sus picos altos con sus valles moderados.
+
+---
+
+### Matriz de Arrepentimiento (Criterio de Savage - Minimax Regret)
+
+Este criterio minimiza la pérdida de oportunidad máxima.
+
+```{python}
+#| label: savage
+from IPython.display import Markdown, display
+try:
+    df_savage = pd.read_csv("../data/processed/matriz_savage.csv")
+    for col in df_savage.columns:
+        if col != "Alternativa":
+            df_savage[col] = df_savage[col].apply(lambda x: f"${x:,.0f}")
+            
+    display(Markdown(df_savage.to_markdown(index=False)))
+except Exception as e:
+    print("")
+```
+
+El arrepentimiento máximo (peor pérdida de oportunidad) para la Ruta A es no haber ganado el pico de la Ruta C, y para la Ruta C es quedarse estancado perdiendo dinero masivamente frente a la Ruta A. El criterio **Savage Minimax** favorece a la alternativa cuyo máximo arrepentimiento sea el menor, lo cual recae en la **Ruta B**.
+
+---
+
+## 4. Toma de Decisiones bajo Riesgo: Valor Monetario Esperado (VME)
+
+Al introducir las probabilidades estadísticas estimadas (Alta: 0.3, Media: 0.5, Baja: 0.2), podemos calcular el Valor Medio a largo plazo.
+
+```{python}
+#| label: vme
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+try:
+    df_vme = df_decisiones[['Alternativa', 'VME']].copy()
+    df_vme = df_vme.sort_values(by='VME', ascending=False)
+    
+    plt.figure(figsize=(8, 4))
+    ax = sns.barplot(x='Alternativa', y='VME', data=df_vme, palette='viridis')
+    plt.title("Valor Monetario Esperado (VME) por Ruta")
+    plt.ylabel("VME ($)")
+    
+    for p in ax.patches:
+        ax.annotate(f"${p.get_height():,.0f}", 
+                   (p.get_x() + p.get_width() / 2., p.get_height()), 
+                   ha = 'center', va = 'center', 
+                   xytext = (0, 9), 
+                   textcoords = 'offset points')
+                   
+    # Ajustar límite Y para acomodar etiquetas negativas
+    min_vme = df_vme['VME'].min()
+    max_vme = df_vme['VME'].max()
+    plt.ylim(min_vme - 20000, max_vme + 30000)
+    
+    plt.show()
+except Exception as e:
+    print("")
+```
+
+## 5. Conclusión General del Escenario Estocástico
+
+Bajo el escrutinio de la **Teoría de Decisiones**, la perspectiva cambia diametralmente respecto al análisis determinista básico:
+
+1. **La Paradoja de la Ruta B y C:** A simple vista, prometen retornos enormes si la demanda acompaña (Maximax), pero sus altos tiempos de liquidación en escenarios de Demanda Baja las convierten en agujeros de capital atrapado.
+2. **El Criterio Conservador (Ruta A):** Aunque en el VME la Ruta A se proyecta con pérdidas, es la **única ruta recomendada por el criterio Maximin (Wald)**. Si la empresa se encuentra en una situación financiera donde una pérdida de \$71,000 (Ruta C - Baja Demanda) implicaría la bancarrota técnica, se debe ignorar el VME y optar por la Ruta A para limitar el sangrado.
+3. **Decisión por Valor Monetario Esperado (VME):** Si la empresa tiene respaldo financiero para diluir el riesgo a largo plazo en múltiples portafolios (aplicando la Ley de los Grandes Números), la **Ruta B (Marketing)** demuestra ser matemáticamente superior con un VME de **\$46,800**, justificando el riesgo asociado a una posible ralentización de ventas.
+
+**Decisión Final:** Se recomienda implementar la **Ruta B**. Sin embargo, de confirmarse rumores sobre el "Shock Externo" (e.g., nuevo modelo de la competencia en el Mes 3 que desplomaría la demanda al estado "Bajo" con 100% de probabilidad), se deberá abandonar inmediatamente la Ruta B e implementar el plan de salvataje de la **Ruta A**.
