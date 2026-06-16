@@ -4,7 +4,7 @@ from rich.console import Console
 from rich.prompt import Prompt
 from rich.panel import Panel
 
-import run_pipeline
+import src.run_pipeline as run_pipeline
 
 console = Console()
 
@@ -22,7 +22,7 @@ def compilar_reporte(qmd_file):
     console.print(f"[yellow]Compilando {qmd_file} con Quarto...[/yellow]")
     try:
         # Check if Quarto is installed, just in case
-        result = subprocess.run(["quarto", "render", qmd_file, "--to", "pdf"], check=True)
+        result = subprocess.run(["quarto", "render", qmd_file, "--output-dir", "../output", "--to", "pdf"], check=True)
         console.print(f"[bold green]✅ Reporte {qmd_file} generado exitosamente.[/bold green]")
     except FileNotFoundError:
         console.print("[bold red]❌ Quarto no está instalado o no se encuentra en el PATH.[/bold red]")
