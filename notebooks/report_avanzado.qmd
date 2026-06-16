@@ -115,9 +115,11 @@ El arrepentimiento máximo (peor pérdida de oportunidad) para la Ruta A es no h
 Al introducir las probabilidades estadísticas estimadas (Alta: 0.3, Media: 0.5, Baja: 0.2), podemos calcular el Valor Medio a largo plazo.
 
 ```{python}
-#| label: vme
+#| label: fig-vme
+#| fig-cap: "Valor Monetario Esperado (VME) por Ruta"
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
 
 try:
     df_vme = df_decisiones[['Alternativa', 'VME']].copy()
@@ -139,6 +141,9 @@ try:
     min_vme = df_vme['VME'].min()
     max_vme = df_vme['VME'].max()
     plt.ylim(min_vme - 20000, max_vme + 30000)
+    
+    os.makedirs("../output/figures", exist_ok=True)
+    plt.savefig("../output/figures/vme_barplot.png", bbox_inches='tight', dpi=300)
     
     plt.show()
 except Exception as e:
