@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de decisiones: liquidación de 1,000 smartphones</title>
+<meta property="og:title" content="Which route liquidates 1,000 phones best? Decision-theory simulator">
+<meta property="og:image" content="https://dq-datasci.github.io/assets/U3-T1.png">
+<style>
+ body{font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#070d1f;color:#f4f6fb;margin:0;line-height:1.6}
+ .w{max-width:820px;margin:0 auto;padding:64px 24px}
+ a{color:#7fd1ff} h1{font-size:40px;line-height:1.15;margin:0 0 16px} p{color:#b9c3d9}
+ .k{color:#7fd1ff;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:13px}
+ .c{background:#0f1a36;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:22px 24px;margin:18px 0}
+ .c h2{margin:0 0 6px;font-size:21px} img{width:100%;border-radius:12px;margin-top:24px}
+</style>
+</head>
+<body><div class="w">
+ <div class="k">Decision analysis · simulation</div>
+ <h1>¿Qué ruta liquida mejor 1,000 smartphones estancados?</h1>
+ <p><b>EN —</b> A Python engine simulates three liquidation routes (Finance, Marketing, Commercial)
+ under deterministic and stochastic demand and applies decision rules under uncertainty and risk.
+ Both reports below are generated from the same simulation outputs: no figure is typed by hand.</p>
+ <div class="c"><h2><a href="report_basico.html">Reporte básico: escenario determinista</a></h2>
+  <p>Simulación mes a mes del stock, ingresos, costo de almacén y costo de capital por ruta.</p></div>
+ <div class="c"><h2><a href="report_avanzado.html">Reporte avanzado: teoría de decisiones</a></h2>
+  <p>Matriz de pagos con tres estados de demanda; Maximax, Maximin, Laplace, Hurwicz, Savage y VME.</p></div>
+ <p>Código: <a href="https://github.com/dq-datasci/U3-T1">github.com/dq-datasci/U3-T1</a> ·
+ Autor: <a href="https://dq-datasci.github.io">David Quintela</a></p>
+ <img src="img/vme_barplot.png" alt="VME por ruta">
+</div></body></html>
