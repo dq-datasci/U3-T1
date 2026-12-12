@@ -26,6 +26,7 @@ En el reporte básico asumimos una demanda constante y predecible (Certidumbre).
 - **Demanda Baja (20% de probabilidad):** El mercado apenas reacciona, extendiendo drásticamente el tiempo de liquidación y acumulando altos costos de almacenamiento.
 
 Las tres estrategias (Alternativas) evaluadas son:
+
 1. **Ruta A (Finanzas):** Liquidación agresiva (PVP $480).
 2. **Ruta B (Marketing):** Combo audífonos (PVP $800, costo extra $70).
 3. **Ruta C (Comercial):** Combo reloj inteligente (PVP $800, costo extra $60).
@@ -54,9 +55,38 @@ except Exception as e:
     print("Por favor, ejecute el caso estocástico en el menú principal primero.")
 ```
 
-Podemos observar que, aunque la **Ruta B** se defiende bien en Demanda Media, sufre un desplome catastrófico si la demanda es baja, puesto que el tiempo en bodega se alarga consumiendo todo el margen.
+```{python}
+#| label: resultados-texto
+#| include: false
+# Valores crudos para que el texto del informe salga de los mismos CSV que las tablas.
+pagos = pd.read_csv("../data/processed/matriz_pagos.csv").set_index("Alternativa")
+dec = pd.read_csv("../data/processed/analisis_decisiones.csv").set_index("Alternativa")
+SAV = "Savage (Max Arrepentimiento)"
+def m(x):
+    return f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}"
+def mejor(col, minimizar=False):
+    return dec[col].idxmin() if minimizar else dec[col].idxmax()
+criterios = {"Maximax": mejor("Maximax"), "Maximin": mejor("Maximin"), "Laplace": mejor("Laplace"),
+             "Hurwicz": mejor("Hurwicz"), "VME": mejor("VME"), "Savage": mejor(SAV, minimizar=True)}
+votos = pd.Series(criterios).value_counts()
+favorita, n_fav = votos.index[0], int(votos.iloc[0])
+vme = dec["VME"].sort_values(ascending=False)
+segunda = vme.index[1]
+peor_baja = pagos["Demanda Baja"]
+a_mejor, a_peor = m(pagos.loc["Ruta A (Finanzas)"].max()), m(pagos.loc["Ruta A (Finanzas)"].min())
+b_baja, c_baja = m(peor_baja["Ruta B (Marketing)"]), m(peor_baja["Ruta C (Comercial)"])
+```
+
+```{python}
+#| label: texto-matriz
+#| output: asis
+print(f"La **Ruta A** pierde dinero en los tres estados de demanda (entre {a_mejor} y {a_peor}). "
+      f"Las rutas B y C quedan muy cerca entre sí: con demanda baja el margen cae a {b_baja} (B) y {c_baja} (C), "
+      "porque el tiempo en bodega se alarga y el costo de almacenamiento consume parte del margen.")
+```
 
 ---
+
 
 ## 3. Toma de Decisiones bajo Incertidumbre
 
@@ -81,12 +111,10 @@ except Exception as e:
 ```
 
 ### Análisis de los Criterios:
-- **Maximax (Criterio Optimista):** El mayor pago posible en toda la tabla es generado por la **Ruta C** bajo Demanda Alta (\$134,500). Si la directiva es extremadamente optimista, elegiría la Ruta C.
-- **Maximin o Wald (Criterio Pesimista):** Se busca "lo mejor de lo peor". Los peores escenarios son: Ruta A (-\$43,500), Ruta B (-\$63,000) y Ruta C (-\$71,500). El "mejor" (menos perjudicial) de estos peores escenarios es la **Ruta A**. Un gerente conservador (averso al riesgo) tomaría la Ruta A para evitar quiebras severas.
-- **Laplace (Probabilidades Iguales):** Asumiendo igual probabilidad (33.3% cada una), la opción con mejor promedio es la **Ruta B**.
-- **Hurwicz (Realismo, $\alpha=0.7$):** Ponderando el optimismo al 70%, la **Ruta B** gana por un margen estrecho al promediar sus picos altos con sus valles moderados.
-
----
+- **Maximax (Criterio Optimista):** el mayor pago posible de la tabla es `{python} m(dec["Maximax"].max())`, de la **`{python} criterios["Maximax"]`**.
+- **Maximin o Wald (Criterio Pesimista):** se busca "lo mejor de lo peor". El peor escenario menos dañino es `{python} m(dec["Maximin"].max())`, de la **`{python} criterios["Maximin"]`**.
+- **Laplace (Probabilidades Iguales):** con 33.3 % para cada estado, el mejor promedio es `{python} m(dec["Laplace"].max())`, de la **`{python} criterios["Laplace"]`**.
+- **Hurwicz (Realismo, $\alpha=0.7$):** ponderando el optimismo al 70 %, gana la **`{python} criterios["Hurwicz"]`** con `{python} m(dec["Hurwicz"].max())`.
 
 ### Matriz de Arrepentimiento (Criterio de Savage - Minimax Regret)
 
@@ -106,7 +134,7 @@ except Exception as e:
     print("")
 ```
 
-El arrepentimiento máximo (peor pérdida de oportunidad) para la Ruta A es no haber ganado el pico de la Ruta C, y para la Ruta C es quedarse estancado perdiendo dinero masivamente frente a la Ruta A. El criterio **Savage Minimax** favorece a la alternativa cuyo máximo arrepentimiento sea el menor, lo cual recae en la **Ruta B**.
+El criterio **Savage Minimax** elige la alternativa cuyo arrepentimiento máximo es el menor: la **`{python} criterios["Savage"]`**, con `{python} m(dec[SAV].min())`. La Ruta A arrastra un arrepentimiento de `{python} m(dec.loc["Ruta A (Finanzas)", SAV])` porque pierde dinero en todos los escenarios.
 
 ---
 
@@ -152,10 +180,8 @@ except Exception as e:
 
 ## 5. Conclusión General del Escenario Estocástico
 
-Bajo el escrutinio de la **Teoría de Decisiones**, la perspectiva cambia diametralmente respecto al análisis determinista básico:
+1. **La Ruta A queda descartada:** pierde dinero en los tres estados de demanda y ningún criterio la elige.
+2. **Las rutas B y C están casi empatadas:** la **`{python} favorita`** gana en `{python} n_fav` de los 6 criterios. Su VME es `{python} m(vme.iloc[0])`, frente a `{python} m(vme.iloc[1])` de la `{python} segunda` (una diferencia de `{python} m(vme.iloc[0] - vme.iloc[1])`).
+3. **El criterio pesimista (Maximin) elige la `{python} criterios["Maximin"]`:** es la que menos pierde si la demanda es baja. Si la empresa no puede absorber el peor escenario, esa es la opción prudente.
 
-1. **La Paradoja de la Ruta B y C:** A simple vista, prometen retornos enormes si la demanda acompaña (Maximax), pero sus altos tiempos de liquidación en escenarios de Demanda Baja las convierten en agujeros de capital atrapado.
-2. **El Criterio Conservador (Ruta A):** Aunque en el VME la Ruta A se proyecta con pérdidas, es la **única ruta recomendada por el criterio Maximin (Wald)**. Si la empresa se encuentra en una situación financiera donde una pérdida de \$71,000 (Ruta C - Baja Demanda) implicaría la bancarrota técnica, se debe ignorar el VME y optar por la Ruta A para limitar el sangrado.
-3. **Decisión por Valor Monetario Esperado (VME):** Si la empresa tiene respaldo financiero para diluir el riesgo a largo plazo en múltiples portafolios (aplicando la Ley de los Grandes Números), la **Ruta B (Marketing)** demuestra ser matemáticamente superior con un VME de **\$46,800**, justificando el riesgo asociado a una posible ralentización de ventas.
-
-**Decisión Final:** Se recomienda implementar la **Ruta B**. Sin embargo, de confirmarse rumores sobre el "Shock Externo" (e.g., nuevo modelo de la competencia en el Mes 3 que desplomaría la demanda al estado "Bajo" con 100% de probabilidad), se deberá abandonar inmediatamente la Ruta B e implementar el plan de salvataje de la **Ruta A**.
+**Decisión Final:** se recomienda la **`{python} criterios["VME"]`**, que maximiza el Valor Monetario Esperado. Como la diferencia con la `{python} segunda` es pequeña, conviene revisar la decisión si cambian las probabilidades de demanda (por ejemplo, ante un nuevo modelo de la competencia que haga más probable la demanda baja).

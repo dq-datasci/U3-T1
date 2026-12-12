@@ -10,6 +10,8 @@
 
 ![EMV por ruta](docs/img/vme_barplot.png)
 
+📄 **Informes en línea:** https://dq-datasci.github.io/U3-T1/ (generados a partir de la simulación; ninguna cifra está escrita a mano)
+
 Este proyecto aborda un Caso de Estudio sobre el vaciado de inventario de 1,000 unidades de un producto estancado (Smartphone). Para resolver el dilema de qué ruta tomar (Finanzas, Marketing o Comercial), el proyecto implementa un motor de simulación en Python y genera reportes ejecutivos en R (Quarto), abarcando tanto modelos deterministas como estocásticos (Teoría de Decisiones bajo Incertidumbre y Riesgo).
 
 ## 🚀 Instalación y Requisitos

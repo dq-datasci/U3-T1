@@ -113,10 +113,29 @@ if not df.empty:
 
 ## 4. Conclusiones y Recomendación (Análisis de Business Intelligence)
 
-Analizando los resultados bajo un entorno estático (sin considerar posibles shocks externos o cambios disruptivos en el mercado), extraemos las siguientes conclusiones:
+Analizando los resultados bajo un entorno estático (sin considerar posibles shocks externos o cambios disruptivos en el mercado), extraemos las siguientes conclusiones. Las cifras salen de la misma simulación que la tabla anterior.
 
-1. **Rentabilidad Absoluta:** La **Ruta B (Marketing)** es la estrategia más rentable "en el papel", arrojando el mayor margen neto positivo. Al añadir los audífonos ($70), la percepción de valor permite mantener el precio máximo ($800) e inyecta la suficiente velocidad (200 u/mes) para superar a la Ruta C.
-2. **La Desventaja de la Ruta C (Comercial):** Aunque el combo del reloj inteligente ($60) es más barato que el de la Ruta B ($70), la demanda proyectada es tan baja (150 u/mes) que el proceso de liquidación se extiende demasiado (7 meses). Como consecuencia, **los costos de almacenaje devoran los márgenes**, probando que en Retail, a veces un costo por adquisición marginalmente menor no compensa una rotación de inventario más lenta.
-3. **El Factor Riesgo y Flujo de Caja (Ruta A):** La Ruta A arroja una pérdida neta total. Sin embargo, permite liquidar todo el stock en tan solo **2 meses**. Si asumimos que en el mes 3 la competencia puede lanzar un modelo nuevo volviendo obsoleto nuestro inventario, o que contamos con oportunidades para reinvertir los ingresos brutos tempranos en productos con mayor TIR (Tasa Interna de Retorno), la Ruta A podría ser, desde un enfoque de aversión al riesgo y liquidez financiera, la opción más saludable.
-
-**Recomendación:** En un mercado estable, la **Ruta B** es la decisión óptima. En un mercado altamente volátil, o con oportunidades de reinversión rentables, se debe priorizar la **Ruta A**. La **Ruta C** debe ser descartada.
+```{python}
+#| label: conclusiones
+#| output: asis
+if not df.empty:
+    tot = df.groupby("Ruta").agg(margen=("Margen Neto", "sum"), meses=("Mes", "count"),
+                                 almacen=("Costo Almacén", "sum")).sort_values("margen", ascending=False)
+    def m(x):
+        return f"-${abs(x):,.0f}" if x < 0 else f"${x:,.0f}"
+    mejor, segunda = tot.index[0], tot.index[1]
+    a = tot.loc["Ruta A (Finanzas)"]
+    dif = tot.loc[mejor, "margen"] - tot.loc[segunda, "margen"]
+    print(f"1. **Rentabilidad absoluta:** la **{mejor}** obtiene el mayor margen neto ({m(tot.loc[mejor, 'margen'])}), "
+          f"apenas {m(dif)} por encima de la **{segunda}** ({m(tot.loc[segunda, 'margen'])}). Con una diferencia tan pequeña, "
+          "el desempate lo deciden el riesgo y la liquidez más que el margen.\n")
+    print(f"2. **Rotación frente a margen:** la {mejor} tarda {int(tot.loc[mejor, 'meses'])} meses en liquidar y la "
+          f"{segunda} {int(tot.loc[segunda, 'meses'])}. Cada mes adicional en bodega suma costo de almacén y de capital, "
+          "y deja el inventario más expuesto a que aparezca un modelo nuevo.\n")
+    print(f"3. **Riesgo y flujo de caja (Ruta A):** la Ruta A pierde {m(abs(a['margen']))}, pero libera todo el stock en "
+          f"**{int(a['meses'])} meses**. Si la competencia puede lanzar un modelo nuevo en el mes 3, o si hay oportunidades "
+          "de reinversión con mejor retorno, la Ruta A es la opción defensiva.\n")
+    print(f"**Recomendación:** en un mercado estable, la **{mejor}** es la decisión óptima por margen; la **{segunda}** es "
+          "prácticamente equivalente y liquida antes, así que es preferible si se valora la rotación. En un mercado volátil "
+          "se debe priorizar la **Ruta A**. El análisis bajo riesgo del reporte avanzado amplía esta comparación.")
+```
