@@ -1,5 +1,15 @@
 # BI Simulator - Teoría de Decisiones (Unidad 3)
 
+> **EN —** Decision-support simulator for a business case: how to liquidate 1,000 units of a stalled
+> smartphone inventory through a Finance, Marketing or Commercial route. A Python engine runs a
+> deterministic base case and a stochastic case (high/medium/low demand), builds the payoff matrix
+> and applies decision rules under uncertainty and risk (EMV, Maximax, Maximin, Laplace, Savage);
+> R/Quarto turns the results into executive PDF reports. Interactive CLI built with `rich`;
+> reproducible environments with `uv` (Python) and `renv` (R). Result: the Commercial route has the
+> highest expected value (EMV ≈ $199.7k), narrowly ahead of Marketing; Finance has a negative EMV.
+
+![EMV por ruta](docs/img/vme_barplot.png)
+
 Este proyecto aborda un Caso de Estudio sobre el vaciado de inventario de 1,000 unidades de un producto estancado (Smartphone). Para resolver el dilema de qué ruta tomar (Finanzas, Marketing o Comercial), el proyecto implementa un motor de simulación en Python y genera reportes ejecutivos en R (Quarto), abarcando tanto modelos deterministas como estocásticos (Teoría de Decisiones bajo Incertidumbre y Riesgo).
 
 ## 🚀 Instalación y Requisitos
@@ -70,3 +80,6 @@ U3-T1/
     ├── motor_simulacion.py
     └── run_pipeline.py
 ```
+## Licencia
+
+[MIT](LICENSE) · Autor: [David Quintela](https://github.com/dq-datasci)
